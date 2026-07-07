@@ -11,9 +11,13 @@ export default function ActionCard({
   action: ActionItem;
   onOpenDetail: (serviceId: string) => void;
 }) {
-  const { keepService, flagForReview } = useServices();
+  const { keepService, flagForReview, updateService } = useServices();
   const { showToast } = useToast();
   const s = action.service;
+
+  // snapshot so a mistaken tap can be reverted exactly, not just reset to blank
+  const prevFlags = { keepConfirmedFor: s.keepConfirmedFor, flaggedForReview: s.flaggedForReview };
+  const undo = () => updateService(s.id, prevFlags);
 
   const accent =
     action.type === 'trialEnding'
@@ -61,7 +65,7 @@ export default function ActionCard({
             <button
               onClick={() => {
                 keepService(s.id);
-                showToast('계속 이용으로 표시했어요', 'success');
+                showToast('계속 이용으로 표시했어요', 'success', { label: '실행취소', onClick: undo });
               }}
               className="flex-1 rounded-[12px] bg-primary py-2.5 text-[14px] font-bold text-white active:scale-[0.98] transition"
             >
@@ -70,7 +74,7 @@ export default function ActionCard({
             <button
               onClick={() => {
                 flagForReview(s.id);
-                showToast('해지 검토 목록에 추가했어요', 'info');
+                showToast('해지 검토 목록에 추가했어요', 'info', { label: '실행취소', onClick: undo });
               }}
               className="flex-1 rounded-[12px] bg-surface py-2.5 text-[14px] font-bold text-body active:scale-[0.98] transition"
             >

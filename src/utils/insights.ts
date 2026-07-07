@@ -1,6 +1,5 @@
 import type { Service } from '../types';
 import {
-  thisMonthTotal,
   reviewNeeded,
   potentialSavings,
   buildActions,
@@ -10,13 +9,15 @@ import { formatKRW } from './format';
 /**
  * Rule-based auto insights (NOT an LLM call) computed live from stored data.
  * Returns a list of short Korean sentences ordered by usefulness.
+ *
+ * Deliberately does NOT restate 이번 달 고정비 — that number already has a
+ * prominent spot in the summary card, so repeating it here would just be
+ * the same fact said twice. Insights should only surface what the summary
+ * card doesn't already say.
  */
 export function buildInsights(services: Service[]): string[] {
   const out: string[] = [];
   if (services.length === 0) return out;
-
-  const monthTotal = thisMonthTotal(services);
-  out.push(`이번 달 총 고정비는 ${formatKRW(monthTotal)}입니다.`);
 
   const actions = buildActions(services);
   const soonestCharge = actions.find((a) => a.type === 'upcomingCharge');

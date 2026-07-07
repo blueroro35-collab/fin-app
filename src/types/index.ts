@@ -78,4 +78,6 @@ export interface Toast {
   id: string;
   message: string;
   variant: 'success' | 'error' | 'info';
+  actionLabel?: string;
+  onAction?: () => void;
 }

@@ -82,48 +82,8 @@ export default function HomePage() {
         </p>
       </header>
 
-      {/* Summary card (2x2) */}
-      <section className="mb-8 rounded-[20px] bg-white p-2.5 shadow-card">
-        <div className="grid grid-cols-2">
-          {stats.map((s, i) => (
-            <div
-              key={s.label}
-              className={`min-h-[92px] p-[18px] ${i % 2 === 0 ? 'border-r border-line/70' : ''} ${
-                i < 2 ? 'border-b border-line/70' : ''
-              }`}
-            >
-              <div className="mb-2.5 flex items-center gap-2">
-                <s.icon size={15} style={{ color: s.color }} />
-                <span className="text-[12px] font-medium text-caption">{s.label}</span>
-              </div>
-              <div className="text-[18px] font-bold text-heading">{s.value}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Auto insight strip */}
-      {insights.length > 0 && (
-        <section className="mb-8">
-          <div className="mb-3 flex items-center gap-2">
-            <TrendingUp size={17} className="text-primary" />
-            <h2 className="text-[16px] font-bold text-heading">자동 인사이트</h2>
-          </div>
-          <div className="no-scrollbar -mx-5 flex gap-2.5 overflow-x-auto px-5 pb-1">
-            {insights.map((line, i) => (
-              <div
-                key={i}
-                className="shrink-0 max-w-[80%] rounded-[16px] bg-surface-alt px-4 py-3 text-[14px] font-medium leading-snug text-body"
-              >
-                {line}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 오늘의 액션 */}
-      <section>
+      {/* 오늘의 액션 — 가장 중요한 기능이라 히어로 바로 다음에 보여준다 */}
+      <section className="mb-8">
         <div className="mb-3.5 flex items-center gap-2">
           <Sparkles size={18} className="text-primary" />
           <h2 className="text-[18px] font-bold text-heading">오늘의 액션</h2>
@@ -162,6 +122,46 @@ export default function HomePage() {
           </div>
         )}
       </section>
+
+      {/* Summary card (2x2) */}
+      <section className="mb-8 rounded-[20px] bg-white p-2.5 shadow-card">
+        <div className="grid grid-cols-2">
+          {stats.map((s, i) => (
+            <div
+              key={s.label}
+              className={`min-h-[92px] p-[18px] ${i % 2 === 0 ? 'border-r border-line/70' : ''} ${
+                i < 2 ? 'border-b border-line/70' : ''
+              }`}
+            >
+              <div className="mb-2.5 flex items-center gap-2">
+                <s.icon size={15} style={{ color: s.color }} />
+                <span className="text-[12px] font-medium text-caption">{s.label}</span>
+              </div>
+              <div className="text-[18px] font-bold text-heading">{s.value}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Auto insight strip */}
+      {insights.length > 0 && (
+        <section>
+          <div className="mb-3 flex items-center gap-2">
+            <TrendingUp size={17} className="text-primary" />
+            <h2 className="text-[16px] font-bold text-heading">자동 인사이트</h2>
+          </div>
+          <div className="no-scrollbar -mx-5 flex gap-2.5 overflow-x-auto px-5 pb-1">
+            {insights.map((line, i) => (
+              <div
+                key={i}
+                className="shrink-0 max-w-[80%] rounded-[16px] bg-surface-alt px-4 py-3 text-[14px] font-medium leading-snug text-body"
+              >
+                {line}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <ServiceDetailSheet
         service={detailService}

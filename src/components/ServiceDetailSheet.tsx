@@ -29,7 +29,7 @@ export default function ServiceDetailSheet({
   onClose: () => void;
   onEdit: (s: Service) => void;
 }) {
-  const { deleteService, keepService, flagForReview } = useServices();
+  const { deleteService, keepService, flagForReview, updateService } = useServices();
   const { showToast } = useToast();
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -39,6 +39,13 @@ export default function ServiceDetailSheet({
   const next = nextRelevantDate(service);
   const dday = ddayFromToday(next);
   const isKeptForThisCycle = service.keepConfirmedFor === toISO(next);
+
+  // snapshot so a mistaken tap can be reverted exactly, not just reset to blank
+  const prevFlags = {
+    keepConfirmedFor: service.keepConfirmedFor,
+    flaggedForReview: service.flaggedForReview,
+  };
+  const undo = () => updateService(service.id, prevFlags);
 
   function handleDelete() {
     if (!service) return;
@@ -100,7 +107,7 @@ export default function ServiceDetailSheet({
             <button
               onClick={() => {
                 keepService(service.id);
-                showToast('계속 이용으로 표시했어요', 'success');
+                showToast('계속 이용으로 표시했어요', 'success', { label: '실행취소', onClick: undo });
               }}
               className={`flex items-center justify-center gap-1.5 rounded-[20px] py-3.5 text-[14px] font-bold transition active:scale-[0.98] ${
                 isKeptForThisCycle
@@ -114,7 +121,7 @@ export default function ServiceDetailSheet({
             <button
               onClick={() => {
                 flagForReview(service.id);
-                showToast('해지 검토 목록에 추가했어요', 'info');
+                showToast('해지 검토 목록에 추가했어요', 'info', { label: '실행취소', onClick: undo });
               }}
               className={`flex items-center justify-center gap-1.5 rounded-[20px] py-3.5 text-[14px] font-bold transition active:scale-[0.98] ${
                 service.flaggedForReview
