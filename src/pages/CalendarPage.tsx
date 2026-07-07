@@ -11,7 +11,7 @@ import {
   subMonths,
   format,
 } from 'date-fns';
-import { ChevronLeft, ChevronRight, CalendarDays, Plus, TrendingUp, TrendingDown } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CalendarDays, TrendingUp, TrendingDown } from 'lucide-react';
 import { useServices } from '../hooks/useServices';
 import { eventsForMonth, eventAccentColor } from '../utils/service';
 import { today, parseDate, formatKoreanShort } from '../utils/date';
@@ -226,11 +226,7 @@ export default function CalendarPage() {
                     </span>
                   )}
                 </div>
-              ) : (
-                inMonth && (
-                  <Plus size={14} className="text-line" strokeWidth={2.5} />
-                )
-              )}
+              ) : null}
             </button>
           );
         })}
