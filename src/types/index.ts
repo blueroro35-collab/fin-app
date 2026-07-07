@@ -35,7 +35,11 @@ export interface Service {
   endDate?: string;
   memo?: string;
   reminder: ReminderOffset;
-  keepConfirmed?: boolean;
+  /** ISO date of the specific upcoming charge the user already confirmed
+   *  "계속 이용" for. Only suppresses that one occurrence — once the next
+   *  billing cycle rolls the charge date forward, it no longer matches and
+   *  the service naturally resurfaces in 오늘의 액션. */
+  keepConfirmedFor?: string;
   flaggedForReview?: boolean;
   createdAt: string;
 }

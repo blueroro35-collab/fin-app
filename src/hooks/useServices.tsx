@@ -17,6 +17,8 @@ import {
 } from '../utils/storage';
 import { buildDemoServices } from '../data/demoSeed';
 import { makeId } from '../utils/id';
+import { nextRelevantDate } from '../utils/service';
+import { toISO } from '../utils/date';
 
 interface ServicesContextValue {
   services: Service[];
@@ -115,14 +117,21 @@ export function ServicesProvider({ children }: { children: ReactNode }) {
 
   const keepService = useCallback(
     (id: string) => {
-      updateService(id, { keepConfirmed: true, flaggedForReview: false });
+      const svc = services.find((s) => s.id === id);
+      if (!svc) return;
+      // Only confirm THIS upcoming occurrence — next cycle's charge will
+      // resurface in 오늘의 액션 on its own.
+      updateService(id, {
+        keepConfirmedFor: toISO(nextRelevantDate(svc)),
+        flaggedForReview: false,
+      });
     },
-    [updateService],
+    [services, updateService],
   );
 
   const flagForReview = useCallback(
     (id: string) => {
-      updateService(id, { flaggedForReview: true, keepConfirmed: false });
+      updateService(id, { flaggedForReview: true, keepConfirmedFor: undefined });
     },
     [updateService],
   );

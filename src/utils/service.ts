@@ -17,6 +17,7 @@ import {
   parseDate,
   getNextOccurrence,
   ddayFromToday,
+  toISO,
 } from './date';
 
 /** The monthly-equivalent cost of a service (yearly divided by 12). */
@@ -215,8 +216,11 @@ export function buildActions(services: Service[]): ActionItem[] {
 
     // Upcoming charge within reminder window
     if (s.billingCycle === 'monthly' || s.billingCycle === 'yearly') {
-      if (s.keepConfirmed) continue; // user already confirmed keep for this cycle
       const next = nextRelevantDate(s);
+      // Only suppress THIS specific occurrence — once the cycle rolls over
+      // to a new charge date, keepConfirmedFor no longer matches and the
+      // action resurfaces.
+      if (s.keepConfirmedFor === toISO(next)) continue;
       const d = ddayFromToday(next);
       if (d >= 0 && d <= s.reminder) {
         items.push({

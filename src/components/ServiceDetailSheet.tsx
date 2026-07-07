@@ -8,7 +8,7 @@ import DdayBadge from './DdayBadge';
 import { useServices } from '../hooks/useServices';
 import { useToast } from '../hooks/useToast';
 import { computeStatus, nextRelevantDate, monthlyEquivalent } from '../utils/service';
-import { ddayFromToday, formatKoreanFull, parseDate } from '../utils/date';
+import { ddayFromToday, formatKoreanFull, parseDate, toISO } from '../utils/date';
 import { formatKRW } from '../utils/format';
 
 const CYCLE_LABEL: Record<Service['billingCycle'], string> = {
@@ -38,6 +38,7 @@ export default function ServiceDetailSheet({
   const status = computeStatus(service);
   const next = nextRelevantDate(service);
   const dday = ddayFromToday(next);
+  const isKeptForThisCycle = service.keepConfirmedFor === toISO(next);
 
   function handleDelete() {
     if (!service) return;
@@ -102,7 +103,7 @@ export default function ServiceDetailSheet({
                 showToast('계속 이용으로 표시했어요', 'success');
               }}
               className={`flex items-center justify-center gap-1.5 rounded-[20px] py-3.5 text-[14px] font-bold transition active:scale-[0.98] ${
-                service.keepConfirmed
+                isKeptForThisCycle
                   ? 'bg-primary text-white'
                   : 'bg-primary-light text-primary'
               }`}
