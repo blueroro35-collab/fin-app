@@ -41,7 +41,7 @@ export default function DemoBanner() {
             <div className="mt-6 flex gap-2.5">
               <button
                 onClick={() => setConfirm(false)}
-                className="flex-1 rounded-[14px] bg-surface py-3 text-[15px] font-bold text-body active:scale-95 transition"
+                className="flex-1 rounded-[20px] bg-surface py-3 text-[15px] font-bold text-body active:scale-95 transition"
               >
                 취소
               </button>
@@ -51,7 +51,7 @@ export default function DemoBanner() {
                   setConfirm(false);
                   showToast('초기화했어요. 새로 시작해 보세요.', 'info');
                 }}
-                className="flex-1 rounded-[14px] bg-primary py-3 text-[15px] font-bold text-white active:scale-95 transition"
+                className="flex-1 rounded-[20px] bg-primary py-3 text-[15px] font-bold text-white active:scale-95 transition"
               >
                 초기화
               </button>

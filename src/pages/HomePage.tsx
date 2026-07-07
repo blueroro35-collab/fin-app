@@ -22,6 +22,7 @@ import { formatKRW } from '../utils/format';
 import ActionCard from '../components/ActionCard';
 import ServiceDetailSheet from '../components/ServiceDetailSheet';
 import RegisterSheet from '../components/RegisterSheet';
+import Logo from '../components/Logo';
 import type { Service } from '../types';
 
 export default function HomePage() {
@@ -67,26 +68,31 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="px-5 pb-28 pt-6">
+    <div className="px-5 pb-28 pt-7">
       {/* Hero */}
-      <header className="mb-7">
-        <h1 className="text-[34px] font-extrabold tracking-tight text-primary">FIN.</h1>
-        <p className="mt-1.5 whitespace-pre-line text-[15px] font-medium leading-relaxed text-body">
+      <header className="mb-8">
+        <h1>
+          <Logo size={36} />
+        </h1>
+        <p className="mt-2 whitespace-pre-line text-[15px] font-medium leading-relaxed text-body">
           {'끝나는 날을 알면,\n새는 돈을 막을 수 있습니다.'}
+        </p>
+        <p className="mt-2 text-[13px] leading-relaxed text-caption">
+          당신의 모든 구독과 계약, 결제 전에 먼저 알려드립니다.
         </p>
       </header>
 
       {/* Summary card (2x2) */}
-      <section className="mb-7 rounded-[20px] bg-white p-2 shadow-card">
+      <section className="mb-8 rounded-[20px] bg-white p-2.5 shadow-card">
         <div className="grid grid-cols-2">
           {stats.map((s, i) => (
             <div
               key={s.label}
-              className={`p-4 ${i % 2 === 0 ? 'border-r border-line/70' : ''} ${
+              className={`min-h-[92px] p-[18px] ${i % 2 === 0 ? 'border-r border-line/70' : ''} ${
                 i < 2 ? 'border-b border-line/70' : ''
               }`}
             >
-              <div className="mb-2 flex items-center gap-1.5">
+              <div className="mb-2.5 flex items-center gap-2">
                 <s.icon size={15} style={{ color: s.color }} />
                 <span className="text-[12px] font-medium text-caption">{s.label}</span>
               </div>
@@ -98,8 +104,8 @@ export default function HomePage() {
 
       {/* Auto insight strip */}
       {insights.length > 0 && (
-        <section className="mb-7">
-          <div className="mb-3 flex items-center gap-1.5">
+        <section className="mb-8">
+          <div className="mb-3 flex items-center gap-2">
             <TrendingUp size={17} className="text-primary" />
             <h2 className="text-[16px] font-bold text-heading">자동 인사이트</h2>
           </div>
@@ -118,7 +124,7 @@ export default function HomePage() {
 
       {/* 오늘의 액션 */}
       <section>
-        <div className="mb-3 flex items-center gap-1.5">
+        <div className="mb-3.5 flex items-center gap-2">
           <Sparkles size={18} className="text-primary" />
           <h2 className="text-[18px] font-bold text-heading">오늘의 액션</h2>
           {actions.length > 0 && (
@@ -148,7 +154,7 @@ export default function HomePage() {
             {services.length === 0 && (
               <button
                 onClick={() => navigate('/list')}
-                className="mt-5 rounded-[14px] bg-primary px-5 py-3 text-[15px] font-semibold text-white active:scale-95 transition"
+                className="mt-5 rounded-[20px] bg-primary px-5 py-3 text-[15px] font-semibold text-white active:scale-95 transition"
               >
                 서비스 둘러보기
               </button>

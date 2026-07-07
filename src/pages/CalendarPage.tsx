@@ -93,7 +93,7 @@ export default function CalendarPage() {
       </div>
 
       {/* month total */}
-      <div className="mb-4 flex items-center justify-between rounded-[16px] bg-primary-light px-4 py-3">
+      <div className="mb-5 flex items-center justify-between rounded-[16px] bg-primary-light px-4 py-3.5">
         <span className="text-[14px] font-medium text-primary">이번 달 결제 예정</span>
         <span className="text-[16px] font-bold text-primary">{formatKRW(monthTotal)}</span>
       </div>
@@ -113,7 +113,7 @@ export default function CalendarPage() {
       </div>
 
       {/* month grid */}
-      <div className="grid grid-cols-7 gap-y-1">
+      <div className="grid grid-cols-7 gap-y-1.5">
         {days.map((day) => {
           const iso = isoOf(day);
           const dayEvents = eventsByDate.get(iso) ?? [];
@@ -126,7 +126,7 @@ export default function CalendarPage() {
             <button
               key={iso}
               onClick={() => dayEvents.length > 0 && setSelectedDate(iso)}
-              className="flex min-h-[58px] flex-col items-center gap-1 rounded-[12px] pt-1.5 active:bg-surface transition"
+              className="flex min-h-[62px] flex-col items-center gap-1.5 rounded-[14px] pt-2 active:bg-surface transition"
               disabled={dayEvents.length === 0}
             >
               <span

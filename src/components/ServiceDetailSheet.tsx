@@ -101,7 +101,7 @@ export default function ServiceDetailSheet({
                 keepService(service.id);
                 showToast('계속 이용으로 표시했어요', 'success');
               }}
-              className={`flex items-center justify-center gap-1.5 rounded-[14px] py-3.5 text-[14px] font-bold transition active:scale-[0.98] ${
+              className={`flex items-center justify-center gap-1.5 rounded-[20px] py-3.5 text-[14px] font-bold transition active:scale-[0.98] ${
                 service.keepConfirmed
                   ? 'bg-primary text-white'
                   : 'bg-primary-light text-primary'
@@ -115,7 +115,7 @@ export default function ServiceDetailSheet({
                 flagForReview(service.id);
                 showToast('해지 검토 목록에 추가했어요', 'info');
               }}
-              className={`flex items-center justify-center gap-1.5 rounded-[14px] py-3.5 text-[14px] font-bold transition active:scale-[0.98] ${
+              className={`flex items-center justify-center gap-1.5 rounded-[20px] py-3.5 text-[14px] font-bold transition active:scale-[0.98] ${
                 service.flaggedForReview
                   ? 'bg-warning text-white'
                   : 'bg-[#FFF4E5] text-warning'
@@ -152,14 +152,14 @@ export default function ServiceDetailSheet({
         <div className="mt-5 flex gap-2.5">
           <button
             onClick={() => onEdit(service)}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-[14px] bg-surface py-3.5 text-[15px] font-bold text-body active:scale-[0.98] transition"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-[20px] bg-surface py-3.5 text-[15px] font-bold text-body active:scale-[0.98] transition"
           >
             <Pencil size={17} />
             수정
           </button>
           <button
             onClick={() => setConfirmDelete(true)}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-[14px] bg-[#FDECEE] py-3.5 text-[15px] font-bold text-danger active:scale-[0.98] transition"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-[20px] bg-[#FDECEE] py-3.5 text-[15px] font-bold text-danger active:scale-[0.98] transition"
           >
             <Trash2 size={17} />
             삭제
@@ -179,13 +179,13 @@ export default function ServiceDetailSheet({
             <div className="mt-6 flex gap-2.5">
               <button
                 onClick={() => setConfirmDelete(false)}
-                className="flex-1 rounded-[14px] bg-surface py-3 text-[15px] font-bold text-body active:scale-95 transition"
+                className="flex-1 rounded-[20px] bg-surface py-3 text-[15px] font-bold text-body active:scale-95 transition"
               >
                 취소
               </button>
               <button
                 onClick={handleDelete}
-                className="flex-1 rounded-[14px] bg-danger py-3 text-[15px] font-bold text-white active:scale-95 transition"
+                className="flex-1 rounded-[20px] bg-danger py-3 text-[15px] font-bold text-white active:scale-95 transition"
               >
                 삭제
               </button>

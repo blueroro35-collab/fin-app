@@ -1,7 +1,8 @@
 {
-  "name": "fin-app",
+  "name": "end-app",
   "private": true,
   "version": "0.0.0",
+  "description": "END. — 끝나는 날을 알면, 새는 돈을 막을 수 있습니다. 정기결제 관리 서비스",
   "type": "module",
   "scripts": {
     "dev": "vite",
