@@ -1,0 +1,227 @@
+import { useMemo, useState } from 'react';
+import {
+  startOfMonth,
+  endOfMonth,
+  startOfWeek,
+  endOfWeek,
+  eachDayOfInterval,
+  isSameMonth,
+  isSameDay,
+  addMonths,
+  subMonths,
+  format,
+} from 'date-fns';
+import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
+import { useServices } from '../hooks/useServices';
+import { eventsForMonth } from '../utils/service';
+import { today, parseDate, formatKoreanShort } from '../utils/date';
+import { formatKRW } from '../utils/format';
+import type { CalendarEvent, Service } from '../types';
+import BrandIcon from '../components/BrandIcon';
+import BottomSheet from '../components/BottomSheet';
+import ServiceDetailSheet from '../components/ServiceDetailSheet';
+import RegisterSheet from '../components/RegisterSheet';
+import EmptyState from '../components/EmptyState';
+
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+export default function CalendarPage() {
+  const { services, getService } = useServices();
+  const [cursor, setCursor] = useState(startOfMonth(today()));
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Service | null>(null);
+
+  const events = useMemo(() => eventsForMonth(services, cursor), [services, cursor]);
+
+  const eventsByDate = useMemo(() => {
+    const map = new Map<string, CalendarEvent[]>();
+    for (const e of events) {
+      const arr = map.get(e.date) ?? [];
+      arr.push(e);
+      map.set(e.date, arr);
+    }
+    return map;
+  }, [events]);
+
+  const days = useMemo(() => {
+    const start = startOfWeek(startOfMonth(cursor), { weekStartsOn: 0 });
+    const end = endOfWeek(endOfMonth(cursor), { weekStartsOn: 0 });
+    return eachDayOfInterval({ start, end });
+  }, [cursor]);
+
+  const monthTotal = useMemo(
+    () => events.filter((e) => e.kind !== 'end').reduce((sum, e) => sum + e.amount, 0),
+    [events],
+  );
+
+  const selectedEvents = selectedDate ? eventsByDate.get(selectedDate) ?? [] : [];
+  const detailService = detailId ? getService(detailId) ?? null : null;
+
+  function isoOf(d: Date): string {
+    return format(d, 'yyyy-MM-dd');
+  }
+
+  return (
+    <div className="px-5 pb-28 pt-6">
+      <div className="mb-5 flex items-center justify-between">
+        <h1 className="text-[22px] font-bold text-heading">
+          {format(cursor, 'yyyy년 M월')}
+        </h1>
+        <div className="flex gap-1">
+          <button
+            onClick={() => setCursor((c) => subMonths(c, 1))}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-body hover:bg-surface active:scale-95 transition"
+            aria-label="이전 달"
+          >
+            <ChevronLeft size={20} />
+          </button>
+          <button
+            onClick={() => setCursor(startOfMonth(today()))}
+            className="rounded-full px-3 text-[13px] font-semibold text-body hover:bg-surface transition"
+          >
+            오늘
+          </button>
+          <button
+            onClick={() => setCursor((c) => addMonths(c, 1))}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-body hover:bg-surface active:scale-95 transition"
+            aria-label="다음 달"
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
+      </div>
+
+      {/* month total */}
+      <div className="mb-4 flex items-center justify-between rounded-[16px] bg-primary-light px-4 py-3">
+        <span className="text-[14px] font-medium text-primary">이번 달 결제 예정</span>
+        <span className="text-[16px] font-bold text-primary">{formatKRW(monthTotal)}</span>
+      </div>
+
+      {/* weekday header */}
+      <div className="grid grid-cols-7">
+        {WEEKDAYS.map((w, i) => (
+          <div
+            key={w}
+            className={`pb-2 text-center text-[12px] font-semibold ${
+              i === 0 ? 'text-danger' : i === 6 ? 'text-primary' : 'text-caption'
+            }`}
+          >
+            {w}
+          </div>
+        ))}
+      </div>
+
+      {/* month grid */}
+      <div className="grid grid-cols-7 gap-y-1">
+        {days.map((day) => {
+          const iso = isoOf(day);
+          const dayEvents = eventsByDate.get(iso) ?? [];
+          const inMonth = isSameMonth(day, cursor);
+          const isToday = isSameDay(day, today());
+          const first = dayEvents[0];
+          const extra = dayEvents.length - 1;
+
+          return (
+            <button
+              key={iso}
+              onClick={() => dayEvents.length > 0 && setSelectedDate(iso)}
+              className="flex min-h-[58px] flex-col items-center gap-1 rounded-[12px] pt-1.5 active:bg-surface transition"
+              disabled={dayEvents.length === 0}
+            >
+              <span
+                className={`flex h-6 w-6 items-center justify-center rounded-full text-[13px] font-semibold ${
+                  isToday
+                    ? 'bg-primary text-white'
+                    : inMonth
+                      ? 'text-heading'
+                      : 'text-line'
+                }`}
+              >
+                {day.getDate()}
+              </span>
+              {first && inMonth && (
+                <div className="relative">
+                  <BrandIcon
+                    name={first.service.name}
+                    iconSlug={first.service.iconSlug}
+                    hasLogo={first.service.hasLogo}
+                    fallbackColor={first.service.fallbackColor}
+                    size={22}
+                  />
+                  {extra > 0 && (
+                    <span className="absolute -right-1.5 -top-1 rounded-full bg-heading px-1 text-[9px] font-bold leading-[13px] text-white">
+                      +{extra}
+                    </span>
+                  )}
+                </div>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {services.length === 0 && (
+        <EmptyState
+          icon={CalendarDays}
+          title="등록된 일정이 없어요"
+          description={'서비스를 등록하면\n결제일이 달력에 표시됩니다.'}
+        />
+      )}
+
+      {/* date detail sheet */}
+      <BottomSheet
+        open={!!selectedDate}
+        onClose={() => setSelectedDate(null)}
+        title={selectedDate ? formatKoreanShort(parseDate(selectedDate)) : ''}
+      >
+        <div className="space-y-2 pb-2">
+          {selectedEvents.map((e) => (
+            <button
+              key={`${e.service.id}-${e.kind}`}
+              onClick={() => {
+                setSelectedDate(null);
+                setDetailId(e.service.id);
+              }}
+              className="flex w-full items-center gap-3 rounded-[16px] bg-surface-alt p-3.5 text-left active:scale-[0.99] transition"
+            >
+              <BrandIcon
+                name={e.service.name}
+                iconSlug={e.service.iconSlug}
+                hasLogo={e.service.hasLogo}
+                fallbackColor={e.service.fallbackColor}
+                size={42}
+              />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[15px] font-bold text-heading">
+                  {e.service.name}
+                </div>
+                <div className="text-[13px] text-caption">
+                  {e.kind === 'trialEnd'
+                    ? '무료체험 종료 · 자동결제'
+                    : e.kind === 'end'
+                      ? '서비스 종료'
+                      : '정기 결제'}
+                </div>
+              </div>
+              {e.kind !== 'end' && (
+                <span className="text-[15px] font-bold text-heading">{formatKRW(e.amount)}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      </BottomSheet>
+
+      <ServiceDetailSheet
+        service={detailService}
+        open={!!detailService}
+        onClose={() => setDetailId(null)}
+        onEdit={(s) => {
+          setDetailId(null);
+          setEditing(s);
+        }}
+      />
+      <RegisterSheet open={!!editing} editing={editing} onClose={() => setEditing(null)} />
+    </div>
+  );
+}
