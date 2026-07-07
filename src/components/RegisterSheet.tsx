@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Search, ChevronLeft, Check } from 'lucide-react';
+import { Search, ChevronLeft, ChevronDown, Check } from 'lucide-react';
 import type { Category, BillingCycle, ReminderOffset, Service } from '../types';
 import { serviceCatalog } from '../data/serviceCatalog';
 import type { CatalogEntry } from '../types';
@@ -58,6 +58,11 @@ export default function RegisterSheet({ open, onClose, editing, prefillDate }: R
   const [endDate, setEndDate] = useState(editing?.endDate ?? '');
   const [memo, setMemo] = useState(editing?.memo ?? '');
   const [reminder, setReminder] = useState<ReminderOffset>(editing?.reminder ?? 3);
+  // 해지 가능일/종료일/메모는 대부분 안 쓰니 기본은 접어둔다 — 이미 값이 있는
+  // 서비스를 수정할 때만 펼쳐서 보여준다.
+  const [showOptional, setShowOptional] = useState(
+    !!(editing?.cancelableDate || editing?.endDate || editing?.memo),
+  );
 
   // Re-sync form fields whenever the sheet opens, so editing a different
   // service (or opening a fresh registration with a prefilled date from the
@@ -79,6 +84,7 @@ export default function RegisterSheet({ open, onClose, editing, prefillDate }: R
       setEndDate(editing.endDate ?? '');
       setMemo(editing.memo ?? '');
       setReminder(editing.reminder ?? 3);
+      setShowOptional(!!(editing.cancelableDate || editing.endDate || editing.memo));
     } else {
       reset(prefillDate);
     }
@@ -114,6 +120,7 @@ export default function RegisterSheet({ open, onClose, editing, prefillDate }: R
     setEndDate('');
     setMemo('');
     setReminder(3);
+    setShowOptional(false);
   }
 
   function handleClose() {
@@ -375,32 +382,47 @@ export default function RegisterSheet({ open, onClose, editing, prefillDate }: R
             </div>
           )}
 
-          {/* optional fields */}
-          <div className="mt-2 space-y-1">
-            <Field label="해지 가능일" hint="선택">
-              <input
-                type="date"
-                value={cancelableDate}
-                onChange={(e) => setCancelableDate(e.target.value)}
-                className={inputCls}
+          {/* optional fields — collapsed by default so the form doesn't feel endless */}
+          <div className="mt-2 mb-4">
+            <button
+              type="button"
+              onClick={() => setShowOptional((v) => !v)}
+              className="flex w-full items-center justify-between rounded-[14px] bg-surface px-4 py-3.5 text-[14px] font-semibold text-body active:scale-[0.99] transition"
+            >
+              <span>해지 가능일 · 종료일 · 메모 (선택)</span>
+              <ChevronDown
+                size={18}
+                className={`text-caption transition-transform ${showOptional ? 'rotate-180' : ''}`}
               />
-            </Field>
-            <Field label="종료일" hint="선택">
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className={inputCls}
-              />
-            </Field>
-            <Field label="메모" hint="선택">
-              <input
-                value={memo}
-                onChange={(e) => setMemo(e.target.value)}
-                placeholder="예: 가족 공유 중"
-                className={inputCls}
-              />
-            </Field>
+            </button>
+            {showOptional && (
+              <div className="animate-fade-in mt-3 space-y-1">
+                <Field label="해지 가능일" hint="선택">
+                  <input
+                    type="date"
+                    value={cancelableDate}
+                    onChange={(e) => setCancelableDate(e.target.value)}
+                    className={inputCls}
+                  />
+                </Field>
+                <Field label="종료일" hint="선택">
+                  <input
+                    type="date"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className={inputCls}
+                  />
+                </Field>
+                <Field label="메모" hint="선택">
+                  <input
+                    value={memo}
+                    onChange={(e) => setMemo(e.target.value)}
+                    placeholder="예: 가족 공유 중"
+                    className={inputCls}
+                  />
+                </Field>
+              </div>
+            )}
           </div>
 
           <Field label="리마인드">
