@@ -299,6 +299,17 @@ export function eventsForMonth(services: Service[], month: Date): CalendarEvent[
   return events;
 }
 
+/**
+ * The accent color for a calendar-day marker: reuses the same status
+ * vocabulary as StatusPill (이용중/결제 예정/해지 검토/종료 임박/종료) so a
+ * date's urgency reads at a glance instead of every dot looking identical.
+ * "end" events are always shown muted — they're informational, not a charge.
+ */
+export function eventAccentColor(e: CalendarEvent): string {
+  if (e.kind === 'end') return STATUS_META.ended.color;
+  return STATUS_META[computeStatus(e.service)].color;
+}
+
 function toISODate(d: Date): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Search, ChevronLeft, Check } from 'lucide-react';
 import type { Category, BillingCycle, ReminderOffset, Service } from '../types';
 import { serviceCatalog } from '../data/serviceCatalog';
@@ -15,6 +15,8 @@ interface RegisterSheetProps {
   onClose: () => void;
   /** when set, edit an existing service instead of creating */
   editing?: Service | null;
+  /** when set (and not editing), pre-fill 첫 결제일 — e.g. tapped from an empty calendar date */
+  prefillDate?: string;
 }
 
 type Step = 1 | 2 | 3;
@@ -33,7 +35,7 @@ const REMINDERS: { value: ReminderOffset; label: string }[] = [
   { value: 7, label: '7일 전' },
 ];
 
-export default function RegisterSheet({ open, onClose, editing }: RegisterSheetProps) {
+export default function RegisterSheet({ open, onClose, editing, prefillDate }: RegisterSheetProps) {
   const { addService, updateService } = useServices();
   const { showToast } = useToast();
   const isEdit = !!editing;
@@ -57,6 +59,32 @@ export default function RegisterSheet({ open, onClose, editing }: RegisterSheetP
   const [memo, setMemo] = useState(editing?.memo ?? '');
   const [reminder, setReminder] = useState<ReminderOffset>(editing?.reminder ?? 3);
 
+  // Re-sync form fields whenever the sheet opens, so editing a different
+  // service (or opening a fresh registration with a prefilled date from the
+  // calendar) always starts from the right values instead of stale state.
+  useEffect(() => {
+    if (!open) return;
+    if (editing) {
+      setStep(3);
+      setCategory(editing.category);
+      setQuery('');
+      setPicked(null);
+      setName(editing.name);
+      setFirstPaymentDate(editing.firstPaymentDate);
+      setCycle(editing.billingCycle);
+      setPrice(String(editing.price));
+      setTrialEndDate(editing.trialEndDate ?? '');
+      setAutoChargeDate(editing.autoChargeDate ?? '');
+      setCancelableDate(editing.cancelableDate ?? '');
+      setEndDate(editing.endDate ?? '');
+      setMemo(editing.memo ?? '');
+      setReminder(editing.reminder ?? 3);
+    } else {
+      reset(prefillDate);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   const filtered = useMemo(() => {
     const base = category
       ? serviceCatalog.filter((s) => s.category === category)
@@ -71,13 +99,13 @@ export default function RegisterSheet({ open, onClose, editing }: RegisterSheetP
       .slice(0, 40);
   }, [category, query]);
 
-  function reset() {
+  function reset(dateOverride?: string) {
     setStep(1);
     setCategory(null);
     setQuery('');
     setPicked(null);
     setName('');
-    setFirstPaymentDate(toISO(today()));
+    setFirstPaymentDate(dateOverride || toISO(today()));
     setCycle('monthly');
     setPrice('');
     setTrialEndDate('');

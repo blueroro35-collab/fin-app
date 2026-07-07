@@ -11,9 +11,9 @@ import {
   subMonths,
   format,
 } from 'date-fns';
-import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CalendarDays, Plus } from 'lucide-react';
 import { useServices } from '../hooks/useServices';
-import { eventsForMonth } from '../utils/service';
+import { eventsForMonth, eventAccentColor } from '../utils/service';
 import { today, parseDate, formatKoreanShort } from '../utils/date';
 import { formatKRW } from '../utils/format';
 import type { CalendarEvent, Service } from '../types';
@@ -31,6 +31,7 @@ export default function CalendarPage() {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [editing, setEditing] = useState<Service | null>(null);
+  const [registerDate, setRegisterDate] = useState<string | null>(null);
 
   const events = useMemo(() => eventsForMonth(services, cursor), [services, cursor]);
 
@@ -54,6 +55,16 @@ export default function CalendarPage() {
     () => events.filter((e) => e.kind !== 'end').reduce((sum, e) => sum + e.amount, 0),
     [events],
   );
+
+  // The 1-2 nearest upcoming charges in the displayed month — a small,
+  // active signal so the calendar isn't just a passive log of past events.
+  const upcoming = useMemo(() => {
+    const t = today();
+    return events
+      .filter((e) => e.kind !== 'end' && parseDate(e.date) >= t)
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(0, 2);
+  }, [events]);
 
   const selectedEvents = selectedDate ? eventsByDate.get(selectedDate) ?? [] : [];
   const detailService = detailId ? getService(detailId) ?? null : null;
@@ -98,6 +109,39 @@ export default function CalendarPage() {
         <span className="text-[16px] font-bold text-primary">{formatKRW(monthTotal)}</span>
       </div>
 
+      {/* nearest upcoming — an active signal, not just a passive log */}
+      {upcoming.length > 0 && (
+        <div className="mb-5">
+          <p className="mb-2 text-[12.5px] font-semibold text-caption">가장 가까운 결제</p>
+          <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-0.5">
+            {upcoming.map((e) => (
+              <button
+                key={`${e.service.id}-${e.kind}`}
+                onClick={() => setDetailId(e.service.id)}
+                className="flex shrink-0 items-center gap-2.5 rounded-[16px] bg-white p-3 pr-4 shadow-card active:scale-[0.98] transition"
+              >
+                <BrandIcon
+                  name={e.service.name}
+                  iconSlug={e.service.iconSlug}
+                  hasLogo={e.service.hasLogo}
+                  fallbackColor={e.service.fallbackColor}
+                  size={32}
+                />
+                <div className="text-left">
+                  <div className="text-[13px] font-bold leading-tight text-heading">
+                    {e.service.name}
+                  </div>
+                  <div className="text-[12px] leading-tight text-caption">
+                    {formatKoreanShort(parseDate(e.date))} ·{' '}
+                    {e.kind === 'trialEnd' ? '무료체험 종료' : '결제'}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* weekday header */}
       <div className="grid grid-cols-7">
         {WEEKDAYS.map((w, i) => (
@@ -125,9 +169,12 @@ export default function CalendarPage() {
           return (
             <button
               key={iso}
-              onClick={() => dayEvents.length > 0 && setSelectedDate(iso)}
-              className="flex min-h-[62px] flex-col items-center gap-1.5 rounded-[14px] pt-2 active:bg-surface transition"
-              disabled={dayEvents.length === 0}
+              onClick={() => {
+                if (dayEvents.length > 0) setSelectedDate(iso);
+                else if (inMonth) setRegisterDate(iso);
+              }}
+              className="flex min-h-[62px] flex-col items-center gap-1.5 rounded-[14px] pt-2 active:bg-surface transition disabled:active:bg-transparent"
+              disabled={!inMonth}
             >
               <span
                 className={`flex h-6 w-6 items-center justify-center rounded-full text-[13px] font-semibold ${
@@ -140,26 +187,41 @@ export default function CalendarPage() {
               >
                 {day.getDate()}
               </span>
-              {first && inMonth && (
+              {first && inMonth ? (
                 <div className="relative">
-                  <BrandIcon
-                    name={first.service.name}
-                    iconSlug={first.service.iconSlug}
-                    hasLogo={first.service.hasLogo}
-                    fallbackColor={first.service.fallbackColor}
-                    size={22}
-                  />
+                  <div
+                    className="rounded-full"
+                    style={{ boxShadow: `0 0 0 2px ${eventAccentColor(first)}` }}
+                  >
+                    <BrandIcon
+                      name={first.service.name}
+                      iconSlug={first.service.iconSlug}
+                      hasLogo={first.service.hasLogo}
+                      fallbackColor={first.service.fallbackColor}
+                      size={19}
+                    />
+                  </div>
                   {extra > 0 && (
                     <span className="absolute -right-1.5 -top-1 rounded-full bg-heading px-1 text-[9px] font-bold leading-[13px] text-white">
                       +{extra}
                     </span>
                   )}
                 </div>
+              ) : (
+                inMonth && (
+                  <Plus size={14} className="text-line" strokeWidth={2.5} />
+                )
               )}
             </button>
           );
         })}
       </div>
+
+      {services.length > 0 && (
+        <p className="mt-3 text-center text-[12px] text-caption">
+          빈 날짜를 누르면 그 날짜로 바로 등록할 수 있어요
+        </p>
+      )}
 
       {services.length === 0 && (
         <EmptyState
@@ -221,7 +283,15 @@ export default function CalendarPage() {
           setEditing(s);
         }}
       />
-      <RegisterSheet open={!!editing} editing={editing} onClose={() => setEditing(null)} />
+      <RegisterSheet
+        open={!!editing || !!registerDate}
+        editing={editing}
+        prefillDate={registerDate ?? undefined}
+        onClose={() => {
+          setEditing(null);
+          setRegisterDate(null);
+        }}
+      />
     </div>
   );
 }
