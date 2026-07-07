@@ -11,12 +11,13 @@ import {
   subMonths,
   format,
 } from 'date-fns';
-import { ChevronLeft, ChevronRight, CalendarDays, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CalendarDays, Plus, TrendingUp, TrendingDown } from 'lucide-react';
 import { useServices } from '../hooks/useServices';
 import { eventsForMonth, eventAccentColor } from '../utils/service';
 import { today, parseDate, formatKoreanShort } from '../utils/date';
 import { formatKRW } from '../utils/format';
-import type { CalendarEvent, Service } from '../types';
+import { categoryMeta } from '../utils/categories';
+import type { CalendarEvent, Category, Service } from '../types';
 import BrandIcon from '../components/BrandIcon';
 import BottomSheet from '../components/BottomSheet';
 import ServiceDetailSheet from '../components/ServiceDetailSheet';
@@ -65,6 +66,24 @@ export default function CalendarPage() {
       .sort((a, b) => a.date.localeCompare(b.date))
       .slice(0, 2);
   }, [events]);
+
+  // Month summary: total / count / category breakdown / vs. previous month.
+  const monthCharges = useMemo(() => events.filter((e) => e.kind !== 'end'), [events]);
+  const monthChargeCount = monthCharges.length;
+  const categoryBreakdown = useMemo(() => {
+    const map = new Map<Category, number>();
+    for (const e of monthCharges) {
+      map.set(e.service.category, (map.get(e.service.category) ?? 0) + e.amount);
+    }
+    return Array.from(map.entries())
+      .map(([category, amount]) => ({ category, amount }))
+      .sort((a, b) => b.amount - a.amount);
+  }, [monthCharges]);
+  const prevMonthTotal = useMemo(() => {
+    const prevEvents = eventsForMonth(services, subMonths(cursor, 1));
+    return prevEvents.filter((e) => e.kind !== 'end').reduce((sum, e) => sum + e.amount, 0);
+  }, [services, cursor]);
+  const monthDiff = monthTotal - prevMonthTotal;
 
   const selectedEvents = selectedDate ? eventsByDate.get(selectedDate) ?? [] : [];
   const detailService = detailId ? getService(detailId) ?? null : null;
@@ -229,6 +248,58 @@ export default function CalendarPage() {
           title="등록된 일정이 없어요"
           description={'서비스를 등록하면\n결제일이 달력에 표시됩니다.'}
         />
+      )}
+
+      {/* month summary */}
+      {monthChargeCount > 0 && (
+        <section className="mt-6 rounded-[20px] bg-white p-5 shadow-card">
+          <h2 className="mb-4 text-[16px] font-bold text-heading">
+            {format(cursor, 'M월')} 요약
+          </h2>
+
+          <div className="mb-4 flex items-end justify-between">
+            <div>
+              <p className="text-[13px] text-caption">총 결제</p>
+              <p className="mt-1 text-[22px] font-bold text-heading">{formatKRW(monthTotal)}</p>
+            </div>
+            <p className="text-[13px] font-medium text-caption">{monthChargeCount}건</p>
+          </div>
+
+          {prevMonthTotal > 0 && monthDiff !== 0 && (
+            <div
+              className={`mb-4 flex items-center gap-1.5 rounded-[12px] px-3 py-2.5 text-[13px] font-semibold ${
+                monthDiff > 0 ? 'bg-[#FDECEE] text-danger' : 'bg-[#E9F9F1] text-success'
+              }`}
+            >
+              {monthDiff > 0 ? <TrendingUp size={15} /> : <TrendingDown size={15} />}
+              지난달보다 {formatKRW(Math.abs(monthDiff))} {monthDiff > 0 ? '더 나가요' : '아꼈어요'}
+            </div>
+          )}
+
+          <div className="space-y-3">
+            {categoryBreakdown.map(({ category, amount }) => {
+              const meta = categoryMeta(category);
+              const pct = monthTotal > 0 ? Math.round((amount / monthTotal) * 100) : 0;
+              return (
+                <div key={category}>
+                  <div className="mb-1.5 flex items-center justify-between text-[13px]">
+                    <span className="flex items-center gap-1.5 font-medium text-body">
+                      <meta.icon size={13} style={{ color: meta.color }} />
+                      {meta.label}
+                    </span>
+                    <span className="font-semibold text-heading">{formatKRW(amount)}</span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface">
+                    <div
+                      className="h-full rounded-full transition-all"
+                      style={{ width: `${pct}%`, backgroundColor: meta.color }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       )}
 
       {/* date detail sheet */}
