@@ -425,7 +425,7 @@ export default function RegisterSheet({ open, onClose, editing, prefillDate }: R
             )}
           </div>
 
-          <Field label="리마인드">
+          <Field label="미리 알림">
             <div className="grid grid-cols-4 gap-2">
               {REMINDERS.map((r) => (
                 <button

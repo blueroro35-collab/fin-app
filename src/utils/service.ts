@@ -165,7 +165,7 @@ export function potentialSavings(services: Service[]): number {
 }
 
 /**
- * Build the "오늘의 액션" feed. A service surfaces when its computed D-day is
+ * Build the "오늘 확인해요" feed. A service surfaces when its computed D-day is
  * within its reminder window, or when it's a trial about to convert, or when
  * it's been flagged for review.
  */

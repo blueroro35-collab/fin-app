@@ -120,7 +120,7 @@ export function ServicesProvider({ children }: { children: ReactNode }) {
       const svc = services.find((s) => s.id === id);
       if (!svc) return;
       // Only confirm THIS upcoming occurrence — next cycle's charge will
-      // resurface in 오늘의 액션 on its own.
+      // resurface in 오늘 확인해요 on its own.
       updateService(id, {
         keepConfirmedFor: toISO(nextRelevantDate(svc)),
         flaggedForReview: false,

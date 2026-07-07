@@ -7,13 +7,13 @@ function iso(offsetDays: number): string {
 
 /**
  * Realistic demo services seeded on first load. Dates are relative to TODAY
- * so 오늘의 액션 always has real content: at least one charge due soon and
+ * so 오늘 확인해요 always has real content: at least one charge due soon and
  * one free trial ending in 1-3 days.
  */
 export function buildDemoServices(): Service[] {
   const now = new Date().toISOString();
   return [
-    // Free trial ending in 2 days -> flagship 오늘의 액션 item
+    // Free trial ending in 2 days -> flagship 오늘 확인해요 item
     {
       id: 'demo-youtube',
       name: 'YouTube Premium',

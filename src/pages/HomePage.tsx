@@ -8,6 +8,7 @@ import {
   CalendarCheck,
   AlertCircle,
   PiggyBank,
+  PieChart,
 } from 'lucide-react';
 import { useServices } from '../hooks/useServices';
 import {
@@ -82,11 +83,37 @@ export default function HomePage() {
         </p>
       </header>
 
-      {/* 오늘의 액션 — 가장 중요한 기능이라 히어로 바로 다음에 보여준다 */}
+      {/* Summary card (2x2) — 페이지가 뭘 보여주는 화면인지 먼저 숫자로 짚어준다 */}
+      <section className="mb-8">
+        <div className="mb-3 flex items-center gap-2">
+          <PieChart size={17} className="text-primary" />
+          <h2 className="text-[16px] font-bold text-heading">이번 달 한눈에</h2>
+        </div>
+        <div className="rounded-[20px] bg-white p-2.5 shadow-card">
+          <div className="grid grid-cols-2">
+            {stats.map((s, i) => (
+              <div
+                key={s.label}
+                className={`min-h-[92px] p-[18px] ${i % 2 === 0 ? 'border-r border-line/70' : ''} ${
+                  i < 2 ? 'border-b border-line/70' : ''
+                }`}
+              >
+                <div className="mb-2.5 flex items-center gap-2">
+                  <s.icon size={15} style={{ color: s.color }} />
+                  <span className="text-[12px] font-medium text-caption">{s.label}</span>
+                </div>
+                <div className="text-[18px] font-bold text-heading">{s.value}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 오늘 확인해요 — 가장 중요한 기능: 결제 전에 결정하게 만드는 부분 */}
       <section className="mb-8">
         <div className="mb-3.5 flex items-center gap-2">
           <Sparkles size={18} className="text-primary" />
-          <h2 className="text-[18px] font-bold text-heading">오늘의 액션</h2>
+          <h2 className="text-[18px] font-bold text-heading">오늘 확인해요</h2>
           {actions.length > 0 && (
             <span className="ml-1 rounded-full bg-primary px-2 py-0.5 text-[12px] font-bold text-white">
               {actions.length}
@@ -123,32 +150,12 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Summary card (2x2) */}
-      <section className="mb-8 rounded-[20px] bg-white p-2.5 shadow-card">
-        <div className="grid grid-cols-2">
-          {stats.map((s, i) => (
-            <div
-              key={s.label}
-              className={`min-h-[92px] p-[18px] ${i % 2 === 0 ? 'border-r border-line/70' : ''} ${
-                i < 2 ? 'border-b border-line/70' : ''
-              }`}
-            >
-              <div className="mb-2.5 flex items-center gap-2">
-                <s.icon size={15} style={{ color: s.color }} />
-                <span className="text-[12px] font-medium text-caption">{s.label}</span>
-              </div>
-              <div className="text-[18px] font-bold text-heading">{s.value}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Auto insight strip */}
+      {/* 인사이트 — 요약에 없는, 데이터 기반으로 새로 알려줄 만한 것만 */}
       {insights.length > 0 && (
         <section>
           <div className="mb-3 flex items-center gap-2">
             <TrendingUp size={17} className="text-primary" />
-            <h2 className="text-[16px] font-bold text-heading">자동 인사이트</h2>
+            <h2 className="text-[16px] font-bold text-heading">인사이트</h2>
           </div>
           <div className="no-scrollbar -mx-5 flex gap-2.5 overflow-x-auto px-5 pb-1">
             {insights.map((line, i) => (

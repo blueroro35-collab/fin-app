@@ -38,7 +38,7 @@ export interface Service {
   /** ISO date of the specific upcoming charge the user already confirmed
    *  "계속 이용" for. Only suppresses that one occurrence — once the next
    *  billing cycle rolls the charge date forward, it no longer matches and
-   *  the service naturally resurfaces in 오늘의 액션. */
+   *  the service naturally resurfaces in 오늘 확인해요. */
   keepConfirmedFor?: string;
   flaggedForReview?: boolean;
   createdAt: string;
